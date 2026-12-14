@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fade & Co. — Book a Cut</title>
+<style>
+  :root {
+    --bg: #0e0f13;
+    --surface: #181a21;
+    --surface-2: #21242e;
+    --line: #2d313d;
+    --text: #e9eaee;
+    --muted: #8b90a0;
+    --accent: #d9a441;
+    --accent-ink: #1a1405;
+    --ok: #4ec98a;
+    --danger: #e36a6a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .wrap {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 16px 64px;
+  }
+  header {
+    text-align: center;
+    padding: 16px 0 8px;
+  }
+  header .logo {
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  header h1 {
+    margin: 4px 0 0;
+    font-size: 26px;
+    letter-spacing: 0.5px;
+  }
+  header p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 5px;
+    margin: 20px 0;
+  }
+  .tabs button {
+    flex: 1;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .tabs button.active {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  section.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  .days {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .day {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 4px;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color .15s, background .15s;
+  }
+  .day .dow { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .day .dom { font-size: 20px; font-weight: 700; margin-top: 2px; }
+  .day .mon { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+  .day.selected {
+    border-color: var(--accent);
+    background: rgba(217,164,65,0.12);
+  }
+  .day.selected .dow, .day.selected .mon { color: var(--accent); }
+
+  .slots {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .slot {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 12px 4px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, transform .05s;
+  }
+  .slot:active { transform: scale(0.97); }
+  .slot.selected {
+    border-color: var(--accent);
+    background: rgba(217,164,65,0.12);
+    color: var(--accent);
+  }
+  .slot.taken {
+    color: var(--muted);
+    background: transparent;
+    border-style: dashed;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+
+  .field { margin-top: 14px; }
+  .field input {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 16px;
+    padding: 12px 14px;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .btn {
+    display: block;
+    width: 100%;
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 16px;
+    font-weight: 700;
+    padding: 15px;
+    margin-top: 16px;
+    cursor: pointer;
+    transition: opacity .15s, transform .05s;
+  }
+  .btn:active { transform: scale(0.99); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--line);
+  }
+
+  .note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 18px;
+    line-height: 1.5;
+  }
+  .note svg { vertical-align: -2px; margin-right: 4px; }
+
+  /* Confirmation */
+  .confirm { text-align: center; padding: 24px 10px; }
+  .confirm .check {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: rgba(78,201,138,0.15);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+  }
+  .confirm h2 { margin: 0 0 6px; font-size: 22px; }
+  .confirm .detail {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 18px 0;
+    text-align: left;
+  }
+  .confirm .detail .row { display: flex; justify-content: space-between; padding: 4px 0; }
+  .confirm .detail .row span:first-child { color: var(--muted); }
+
+  /* Owner view */
+  .owner-day { margin-bottom: 18px; }
+  .owner-day h3 {
+    font-size: 14px;
+    margin: 0 0 8px;
+    color: var(--accent);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
+  }
+  .appt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .appt .time { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 72px; }
+  .appt .name { flex: 1; }
+  .appt .cancel {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 7px 12px;
+    border-radius: 8px;
+    transition: background .15s, border-color .15s;
+  }
+  .appt .cancel:active { background: rgba(227,106,106,0.15); border-color: var(--danger); }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 40px 10px;
+    font-size: 15px;
+  }
+  .empty .big { font-size: 40px; margin-bottom: 8px; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Fade &amp; Co.</div>
+    <h1>Book a Cut</h1>
+    <p>Pick a day and a time that works for you.</p>
+  </header>
+
+  <div class="tabs">
+    <button id="tabBook" class="active" onclick="showTab('book')">Book</button>
+    <button id="tabOwner" onclick="showTab('owner')">Owner</button>
+  </div>
+
+  <!-- ===== BOOKING FLOW ===== -->
+  <div id="bookView">
+
+    <!-- Step 1 & 2: pick day + slot -->
+    <div id="pickView">
+      <section class="card">
+        <div class="label">Choose a day</div>
+        <div class="days" id="days"></div>
+      </section>
+
+      <section class="card">
+        <div class="label">Available times</div>
+        <div class="slots" id="slots"></div>
+      </section>
+
+      <section class="card">
+        <div class="label">Your name</div>
+        <div class="field">
+          <input id="name" type="text" placeholder="e.g. Jordan" autocomplete="name" maxlength="40">
+        </div>
+        <button class="btn" id="bookBtn" onclick="confirmBooking()" disabled>Book appointment</button>
+      </section>
+
+      <p class="note">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Bookings are saved only on this device and aren't sent anywhere.
+      </p>
+    </div>
+
+    <!-- Step 3: confirmation -->
+    <div id="confirmView" class="hidden">
+      <section class="card confirm">
+        <div class="check">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4ec98a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <h2>You're booked!</h2>
+        <p class="note" style="margin-top:4px">See you soon.</p>
+        <div class="detail">
+          <div class="row"><span>Name</span><span id="cName"></span></div>
+          <div class="row"><span>Day</span><span id="cDay"></span></div>
+          <div class="row"><span>Time</span><span id="cTime"></span></div>
+        </div>
+        <button class="btn" onclick="resetBooking()">Book another</button>
+      </section>
+    </div>
+
+  </div>
+
+  <!-- ===== OWNER VIEW ===== -->
+  <div id="ownerView" class="hidden">
+    <section class="card">
+      <div class="label">Booked appointments</div>
+      <div id="ownerList"></div>
+    </section>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "fadeco.bookings.v1";
+  var DAYS_AHEAD = 8;          // show today + next 7 days
+  var OPEN_HOUR = 9;           // 9:00
+  var CLOSE_HOUR = 18;         // last slot before 18:00
+  var SLOT_MINUTES = 30;
+
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+  var state = {
+    selectedDay: null,   // "YYYY-MM-DD"
+    selectedSlot: null   // "HH:MM"
+  };
+
+  // ---------- storage ----------
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function save(data) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+    catch (e) { /* storage full or blocked; keep in-memory only */ }
+  }
+  // bookings shape: { "YYYY-MM-DD": { "HH:MM": "Name", ... }, ... }
+
+  // ---------- helpers ----------
+  function dayKey(d) {
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+  function parseKey(key) {
+    var p = key.split("-");
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function to12h(hhmm) {
+    var parts = hhmm.split(":");
+    var h = Number(parts[0]), m = parts[1];
+    var ampm = h >= 12 ? "PM" : "AM";
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return h12 + ":" + m + " " + ampm;
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c];
+    });
+  }
+  function longDay(d) {
+    return DOW[d.getDay()] + ", " + MONTHS[d.getMonth()] + " " + d.getDate();
+  }
+
+  function buildDays() {
+    var out = [];
+    var base = new Date();
+    base.setHours(0, 0, 0, 0);
+    for (var i = 0; i < DAYS_AHEAD; i++) {
+      var d = new Date(base);
+      d.setDate(base.getDate() + i);
+      out.push(d);
+    }
+    return out;
+  }
+  function buildSlots() {
+    var out = [];
+    for (var h = OPEN_HOUR; h < CLOSE_HOUR; h++) {
+      for (var m = 0; m < 60; m += SLOT_MINUTES) {
+        out.push(String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0"));
+      }
+    }
+    return out;
+  }
+
+  // ---------- rendering ----------
+  function renderDays() {
+    var host = document.getElementById("days");
+    host.innerHTML = "";
+    var now = new Date();
+    buildDays().forEach(function (d, idx) {
+      var key = dayKey(d);
+      var btn = document.createElement("button");
+      btn.className = "day" + (state.selectedDay === key ? " selected" : "");
+      btn.innerHTML =
+        '<div class="dow">' + (idx === 0 ? "Today" : DOW[d.getDay()]) + '</div>' +
+        '<div class="dom">' + d.getDate() + '</div>' +
+        '<div class="mon">' + MONTHS[d.getMonth()] + '</div>';
+      btn.onclick = function () {
+        state.selectedDay = key;
+        state.selectedSlot = null;
+        renderDays();
+        renderSlots();
+        syncButton();
+      };
+      host.appendChild(btn);
+    });
+  }
+
+  function renderSlots() {
+    var host = document.getElementById("slots");
+    host.innerHTML = "";
+    if (!state.selectedDay) {
+      host.innerHTML = '<div class="empty" style="grid-column:1/-1;padding:16px">Select a day first.</div>';
+      return;
+    }
+    var bookings = load();
+    var taken = bookings[state.selectedDay] || {};
+    var now = new Date();
+    var selDate = parseKey(state.selectedDay);
+    var isToday = dayKey(now) === state.selectedDay;
+
+    buildSlots().forEach(function (slot) {
+      var btn = document.createElement("button");
+      var isTaken = Object.prototype.hasOwnProperty.call(taken, slot);
+
+      // past slots for today are also unavailable
+      var past = false;
+      if (isToday) {
+        var hm = slot.split(":");
+        var slotTime = new Date(selDate);
+        slotTime.setHours(Number(hm[0]), Number(hm[1]), 0, 0);
+        past = slotTime <= now;
+      }
+
+      btn.textContent = to12h(slot);
+      if (isTaken || past) {
+        btn.className = "slot taken";
+        btn.disabled = true;
+        if (isTaken) btn.title = "Already booked";
+      } else {
+        btn.className = "slot" + (state.selectedSlot === slot ? " selected" : "");
+        btn.onclick = function () {
+          state.selectedSlot = slot;
+          renderSlots();
+          syncButton();
+        };
+      }
+      host.appendChild(btn);
+    });
+  }
+
+  function syncButton() {
+    var name = document.getElementById("name").value.trim();
+    document.getElementById("bookBtn").disabled =
+      !(state.selectedDay && state.selectedSlot && name.length > 0);
+  }
+
+  function renderOwner() {
+    var host = document.getElementById("ownerList");
+    var bookings = load();
+    var keys = Object.keys(bookings).filter(function (k) {
+      return Object.keys(bookings[k]).length > 0;
+    }).sort();
+
+    if (keys.length === 0) {
+      host.innerHTML = '<div class="empty"><div class="big">📋</div>No appointments booked yet.</div>';
+      return;
+    }
+
+    var html = "";
+    keys.forEach(function (key) {
+      var day = parseKey(key);
+      var slots = bookings[key];
+      var times = Object.keys(slots).sort();
+      html += '<div class="owner-day"><h3>' + escapeHtml(longDay(day)) + '</h3>';
+      times.forEach(function (t) {
+        html +=
+          '<div class="appt">' +
+            '<div class="time">' + escapeHtml(to12h(t)) + '</div>' +
+            '<div class="name">' + escapeHtml(slots[t]) + '</div>' +
+            '<button class="cancel" data-day="' + key + '" data-time="' + t + '">Cancel</button>' +
+          '</div>';
+      });
+      html += '</div>';
+    });
+    host.innerHTML = html;
+
+    Array.prototype.forEach.call(host.querySelectorAll(".cancel"), function (btn) {
+      btn.onclick = function () {
+        var dk = btn.getAttribute("data-day");
+        var tk = btn.getAttribute("data-time");
+        var data = load();
+        var who = (data[dk] && data[dk][tk]) ? data[dk][tk] : "";
+        if (!who) { renderOwner(); return; }
+        if (!window.confirm("Cancel " + who + "'s appointment at " + to12h(tk) + "?")) return;
+        delete data[dk][tk];
+        if (Object.keys(data[dk]).length === 0) delete data[dk];
+        save(data);
+        renderOwner();
+        // free the slot up on the booking page right away
+        renderSlots();
+      };
+    });
+  }
+
+  // ---------- actions ----------
+  window.confirmBooking = function () {
+    var name = document.getElementById("name").value.trim();
+    if (!state.selectedDay || !state.selectedSlot || !name) return;
+
+    var data = load();
+    // guard against a double-book if the slot was taken in another tab
+    if (data[state.selectedDay] && data[state.selectedDay][state.selectedSlot]) {
+      alert("Sorry, that time was just taken. Please pick another.");
+      renderSlots();
+      syncButton();
+      return;
+    }
+    if (!data[state.selectedDay]) data[state.selectedDay] = {};
+    data[state.selectedDay][state.selectedSlot] = name;
+    save(data);
+
+    document.getElementById("cName").textContent = name;
+    document.getElementById("cDay").textContent = longDay(parseKey(state.selectedDay));
+    document.getElementById("cTime").textContent = to12h(state.selectedSlot);
+
+    document.getElementById("pickView").classList.add("hidden");
+    document.getElementById("confirmView").classList.remove("hidden");
+    window.scrollTo(0, 0);
+  };
+
+  window.resetBooking = function () {
+    state.selectedSlot = null;
+    document.getElementById("name").value = "";
+    document.getElementById("confirmView").classList.add("hidden");
+    document.getElementById("pickView").classList.remove("hidden");
+    renderSlots();
+    syncButton();
+    window.scrollTo(0, 0);
+  };
+
+  window.showTab = function (tab) {
+    var book = tab === "book";
+    document.getElementById("tabBook").classList.toggle("active", book);
+    document.getElementById("tabOwner").classList.toggle("active", !book);
+    document.getElementById("bookView").classList.toggle("hidden", !book);
+    document.getElementById("ownerView").classList.toggle("hidden", book);
+    if (book) {
+      // refresh slots in case something changed in owner view
+      renderSlots();
+    } else {
+      renderOwner();
+    }
+    window.scrollTo(0, 0);
+  };
+
+  // ---------- init ----------
+  document.getElementById("name").addEventListener("input", syncButton);
+
+  // Keep every open tab/window in sync: when bookings change elsewhere,
+  // a cancelled slot reopens here and a newly booked slot locks here.
+  window.addEventListener("storage", function (e) {
+    if (e.key && e.key !== STORAGE_KEY) return;
+    // if the selected slot got taken by someone else, drop the selection
+    if (state.selectedDay && state.selectedSlot) {
+      var data = load();
+      if (data[state.selectedDay] && data[state.selectedDay][state.selectedSlot]) {
+        state.selectedSlot = null;
+      }
+    }
+    renderSlots();
+    syncButton();
+    if (!document.getElementById("ownerView").classList.contains("hidden")) {
+      renderOwner();
+    }
+  });
+
+  renderDays();
+  renderSlots();
+  syncButton();
+})();
+</script>
+</body>
+</html>
